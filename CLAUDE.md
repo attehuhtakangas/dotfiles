@@ -38,6 +38,8 @@ Each top-level directory corresponds to a stow package that gets symlinked to `~
 
 The Makefile defines which packages to stow: `PACKAGES=git zsh tmux starship ghostty`
 
+Stow creates per-file symlinks (not directory symlinks). When adding a new file to a package, run `stow -R <package>` from the dotfiles root to create its symlink. Editing existing files doesn't need this.
+
 ### User-Specific Files (Not in Repo)
 
 - `~/.zsh-secrets` - API keys and tokens (chmod 600)
@@ -45,7 +47,9 @@ The Makefile defines which packages to stow: `PACKAGES=git zsh tmux starship gho
 
 ### Custom Zsh Functions
 
-Located in `zsh/.zsh/functions/`, auto-loaded via `autoload -Uz`:
+Located in `zsh/.zsh/functions/`, auto-loaded via `autoload -Uz`.
+
+When adding a new function: create the file in `zsh/.zsh/functions/`, add its name to the `autoload -Uz` line in `zsh/.zshrc`, then run `stow -R zsh`.
 
 - `git_prune_squash_merged` / `git_list_squash_merged` - Clean up squash-merged branches
 - `pr` - PR helper
