@@ -1,0 +1,87 @@
+# Close the current git worktree after verifying its branch has been merged
+#
+# Checks that we're in a worktree (not the main repo), verifies the branch
+# is merged to main (including squash-merges), then force-removes the worktree,
+# deletes the branch, and cd's back to the main repo.
+#
+# Usage: close_wt [--force|-f]
+#
+# Options:
+#   --force, -f   Skip the merge check and remove anyway
+#
+close_wt() {
+  if [[ "$1" == "--help" || "$1" == "-h" ]]; then
+    echo "close_wt - Close the current git worktree"
+    echo ""
+    echo "Usage: close_wt [--force|-f]"
+    echo ""
+    echo "Options:"
+    echo "  --force, -f   Skip the merge check and remove anyway"
+    echo "  --help, -h    Show this help message"
+    return 0
+  fi
+
+  local skip_merge_check=false
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --force|-f) skip_merge_check=true; shift ;;
+      *) echo "Unknown option: $1"; return 1 ;;
+    esac
+  done
+
+  if ! git rev-parse --git-dir > /dev/null 2>&1; then
+    echo "Error: Not in a git repository"
+    return 1
+  fi
+
+  local wt_path=$(git rev-parse --show-toplevel 2>/dev/null)
+  local main_repo=$(cd "$(git rev-parse --git-common-dir 2>/dev/null)/.." && pwd)
+
+  if [[ "$wt_path" == "$main_repo" ]]; then
+    echo "Error: Not in a worktree — you're in the main repo"
+    return 1
+  fi
+
+  local branch=$(git rev-parse --abbrev-ref HEAD 2>/dev/null)
+  if [[ -z "$branch" || "$branch" == "HEAD" ]]; then
+    echo "Error: Could not determine current branch"
+    return 1
+  fi
+
+  if [[ "$skip_merge_check" != true ]]; then
+    local is_merged=false
+
+    if git merge-base --is-ancestor "$branch" main 2>/dev/null; then
+      is_merged=true
+    else
+      local merge_base=$(git merge-base main "$branch" 2>/dev/null)
+      if [[ -n "$merge_base" ]]; then
+        local commit_tree=$(git commit-tree $(git rev-parse "$branch^{tree}") -p "$merge_base" -m "_" 2>/dev/null)
+        if [[ -n "$commit_tree" ]] && [[ $(git cherry main "$commit_tree" 2>/dev/null) == "-"* ]]; then
+          is_merged=true
+        fi
+      fi
+    fi
+
+    if [[ "$is_merged" != true ]]; then
+      echo "Error: Branch '$branch' has not been merged to main"
+      echo "  Use --force to remove anyway"
+      return 1
+    fi
+  fi
+
+  echo "Closing worktree: $branch ($wt_path)"
+
+  cd "$main_repo" || { echo "Error: Could not cd to main repo"; return 1; }
+
+  if ! git worktree remove --force "$wt_path" 2>&1; then
+    echo "Error: Failed to remove worktree"
+    return 1
+  fi
+
+  if git branch -d "$branch" 2>/dev/null || git branch -D "$branch" 2>/dev/null; then
+    echo "Deleted branch: $branch"
+  fi
+
+  echo "Done. Now in: $main_repo"
+}

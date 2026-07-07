@@ -1,0 +1,32 @@
+# Git worktree + deliver helper - creates worktree and starts Claude with /deliver
+# Usage: wtd <branch-name>
+# Extracts Linear ticket ID from branch name (e.g. pla-1069-add-feature → pla-1069)
+wtd() {
+  local script_path="$HOME/code/maze/maze-monorepo/scripts/create-worktree.sh"
+
+  if [[ $# -eq 0 ]]; then
+    echo "Usage: wtd <branch-name>"
+    echo "Creates a worktree and starts Claude with /deliver <ticket-id>"
+    return 1
+  fi
+
+  local output=$("$script_path" "$@")
+  echo "$output"
+
+  local worktree_path=$(echo "$output" | grep "Created and switched to new worktree at:" | sed 's/Created and switched to new worktree at: //')
+
+  if [[ -n "$worktree_path" ]] && [[ -d "$worktree_path" ]]; then
+    cd "$worktree_path"
+
+    local branch="$1"
+    local ticket_id=$(echo "$branch" | grep -oE '^[a-zA-Z]+-[0-9]+')
+
+    if [[ -n "$ticket_id" ]]; then
+      echo "Starting Claude with /deliver ${ticket_id}..."
+      claude "/deliver ${ticket_id}"
+    else
+      echo "Could not extract ticket ID from branch name: $branch"
+      echo "Expected format: pla-1234-description"
+    fi
+  fi
+}

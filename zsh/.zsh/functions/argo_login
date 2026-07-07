@@ -1,0 +1,21 @@
+argo_login() {
+  local env
+  case "$1" in
+    testing|test)    env="testing" ;;
+    staging|stag)    env="staging" ;;
+    production|prod) env="production" ;;
+    -h|--help|"")
+      echo "Usage: argo_login <testing|staging|production>" >&2
+      echo "  Shorthands: test, stag, prod" >&2
+      return 0
+      ;;
+    *)
+      echo "Unknown environment: $1" >&2
+      echo "Usage: argo_login <testing|staging|production>" >&2
+      echo "  Shorthands: test, stag, prod" >&2
+      return 1
+      ;;
+  esac
+
+  argocd login "argocd.${env}mazeco.cloud" --sso --skip-test-tls --grpc-web
+}

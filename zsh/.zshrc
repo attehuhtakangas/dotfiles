@@ -125,7 +125,7 @@ zstyle :bracketed-paste-magic paste-finish pastefinish
 
 # Auto-load custom git functions
 fpath=(~/.zsh/functions $fpath)
-autoload -Uz git_prune_squash_merged git_list_squash_merged git_prune_worktrees pr push_stack gt_stack_rebase wt
+autoload -Uz git_prune_squash_merged git_list_squash_merged git_prune_worktrees pr push_stack gt_stack_rebase wt wtd close_wt argo_login
 
 # source ~/.zsh/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
 
@@ -172,7 +172,7 @@ alias l="eza -lahF"
 alias gpsm="git_prune_squash_merged"
 alias gpw="git_prune_worktrees"
 alias gpm="git branch --merged | egrep -v \"(^\*|main)\" | xargs git branch -d"
-alias grom="git rebase origin/main"
+alias grom="git fetch origin main && git rebase origin/main"
 alias gpso="git pso"
 alias gpsof="git pso --force-with-lease"
 alias pnpm-lock-from-main="git fetch --all && git checkout origin/main pnpm-lock.yaml"
@@ -187,6 +187,12 @@ alias "gh?"="gh copilot suggest -t gh"
 
 
 alias tsc-trace="rm -rf *.tsbuildinfo || true && pnpm tsc --generateTrace trace || true && pnpm --package=@typescript/analyze-trace dlx analyze-trace trace"
+
+testing-claude() {
+  assume testing_admin && \
+  argocd login argocd.testingmazeco.cloud --sso --skip-test-tls --grpc-web && \
+  claude
+}
 
 ypkg() {
 	open -a /Applications/Google\ Chrome.app https://yarnpkg.com/en/package/$1
