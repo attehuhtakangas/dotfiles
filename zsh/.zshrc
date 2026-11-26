@@ -132,7 +132,7 @@ autoload -Uz git_prune_squash_merged git_list_squash_merged git_prune_worktrees 
 # export MANPATH="/usr/local/man:$MANPATH"
 
 # ENV VARIABLES
-export REACT_EDITOR='code'
+export REACT_EDITOR='zed'
 
 # export JAVA_HOME=$(/usr/libexec/java_home -v1.8)
 export ANDROID_HOME="/Users/$USER/Library/Android/sdk"
@@ -167,7 +167,7 @@ alias ls="eza"
 alias s2a="saml2aws-auto"
 alias venv="python3 -m venv .venv && source .venv/bin/activate"
 
-alias l="eza -lahF"
+alias l="eza -lah"
 # alias aws="op run --env-file=$HOME/.config/op/aws-env -- aws"
 alias gpsm="git_prune_squash_merged"
 alias gpw="git_prune_worktrees"
@@ -182,9 +182,21 @@ alias gd="git diff"
 alias gl="git log --oneline --graph --decorate"
 
 alias "??"="gh copilot suggest -t shell"
-alias "git?"="gh copilot suggest -t git"
-alias "gh?"="gh copilot suggest -t gh"
 
+alias claudex='ANTHROPIC_BASE_URL=http://127.0.0.1:8317 \
+ANTHROPIC_AUTH_TOKEN=$(cat ~/.cli-proxy-api/claudex-api-key) \
+claude --model claude-sonnet-4-6 \
+  --mcp-config ~/.claude/claudex-mcp.json \
+  --settings ~/.claude/claudex-settings.json'
+
+alias claudex-dd='ANTHROPIC_BASE_URL=http://127.0.0.1:8317 \
+ANTHROPIC_AUTH_TOKEN=$(cat ~/.cli-proxy-api/claudex-api-key) \
+claude --model claude-sonnet-4-6 \
+  --mcp-config ~/.claude/claudex-mcp-dd.json \
+  --settings ~/.claude/claudex-settings.json'
+
+# Personal Claude subscription: separate config dir = separate login, settings, history
+alias claude-personal='env -u ANTHROPIC_MODEL CLAUDE_CONFIG_DIR=$HOME/.claude-personal claude'
 
 alias tsc-trace="rm -rf *.tsbuildinfo || true && pnpm tsc --generateTrace trace || true && pnpm --package=@typescript/analyze-trace dlx analyze-trace trace"
 
@@ -248,8 +260,8 @@ fzf-git-checkout() {
 
 alias gcof='fzf-git-checkout'
 
-emu() { 
-	cd "$(dirname "$(which emulator)")" && ./emulator "$@"; 
+emu() {
+	cd "$(dirname "$(which emulator)")" && ./emulator "$@";
 }
 
 # Quickly install @types/..
@@ -376,8 +388,8 @@ _evalcache zoxide init zsh
 # pnpm
 export PNPM_HOME="/Users/atte/Library/pnpm"
 case ":$PATH:" in
-  *":$PNPM_HOME:"*) ;;
-  *) export PATH="$PNPM_HOME:$PATH" ;;
+  *":$PNPM_HOME/bin:"*) ;;
+  *) export PATH="$PNPM_HOME/bin:$PATH" ;;
 esac
 # pnpm end
 
@@ -385,3 +397,7 @@ esac
 # peon-ping quick controls
 alias peon="bash /Users/atte/.claude/hooks/peon-ping/peon.sh"
 [ -f /Users/atte/.claude/hooks/peon-ping/completions.bash ] && source /Users/atte/.claude/hooks/peon-ping/completions.bash
+
+
+# Added by Antigravity CLI installer
+export PATH="/Users/atte/.local/bin:$PATH"
